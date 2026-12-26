@@ -121,5 +121,18 @@ describe('chatReducer', () => {
       expect(next.chats[1].messages).toHaveLength(1);
       expect(next.activeChatId).toBe('other');
     });
+
+    it('чат от входящего сообщения получает номер при открытии и не перезаписывается повторно', () => {
+      const fromIncoming = chatReducer(opened, {
+        type: 'messageReceived', chatId: 'other', idMessage: 'X1', text: 'Привет', timestamp: 5,
+      });
+      expect(fromIncoming.chats[1].phone).toBeUndefined();
+
+      const withPhone = chatReducer(fromIncoming, { type: 'chatOpened', chatId: 'other', phone: 79005550000 });
+      expect(withPhone.chats[1].phone).toBe(79005550000);
+
+      const again = chatReducer(withPhone, { type: 'chatOpened', chatId: 'other', phone: 79001112233 });
+      expect(again.chats[1].phone).toBe(79005550000);
+    });
   });
 });
